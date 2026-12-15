@@ -1,0 +1,30 @@
+# Model weights / ONNX
+models/
+*.onnx
+*.onnx.data
+*.pt
+*.bin
+*.safetensors
+
+# Audio and datasets
+data/
+*.wav
+*.flac
+*.mp3
+*.npz
+*.parquet
+*.arrow
+
+# Python envs and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+*.egg-info/
+
+# HF cache
+.huggingface/
+hf_cache/
