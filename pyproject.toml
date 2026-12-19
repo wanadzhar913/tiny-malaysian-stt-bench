@@ -1,0 +1,24 @@
+[project]
+name = "tiny-malaysian-stt-bench"
+version = "0.1.0"
+description = "Single-core CPU benchmark of Scicom's tiny Malaysian STT models: FP32 vs dynamic INT8"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "huggingface-hub",
+    "jiwer",
+    "numpy",
+    "onnx",
+    "onnxruntime==1.32.0",
+    "pyarrow",
+    "sherpa-onnx==2.0.3",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]

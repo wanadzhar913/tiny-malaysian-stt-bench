@@ -23,8 +23,12 @@ __pycache__/
 *.py[cod]
 .cache/
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
 
 # HF cache
 .huggingface/
 hf_cache/
+
+# Secrets, etc.
+.env
