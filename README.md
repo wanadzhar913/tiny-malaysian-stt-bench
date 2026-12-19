@@ -14,7 +14,7 @@ CPU benchmark of [Scicom's tiny Malaysian speech-to-text models](https://hugging
 - **Revolab** (the paper's main set): all 820 clips of [`Revolab/ASR-Benchmark-Public`](https://huggingface.co/datasets/Revolab/ASR-Benchmark-Public) (7549.1 s of audio, 12 categories). Scored as the paper describes: each clip against the nearer of its two references, with the benchmark's listed spelling variants counted as correct.
 - **FLEURS Malay:** the full [`knoveleng/fleurs-malay`](https://huggingface.co/datasets/knoveleng/fleurs-malay) test split, 749 clips (8150.4 s of audio). These are the same recordings, in the same order, as `google/fleurs` `ms_my`.
 
-Both use human references and lowercase / no-punctuation normalisation.
+Both use human references. Revolab is lowercased and stripped of punctuation before the benchmark's rule above is applied. FLEURS is scored the way the paper scores test sets outside the benchmark: anything in brackets is removed, words included, from both the reference and the output; the fillers the paper lists are respelled (`laa` -> `la`, `hmm`/`erm` -> `herm`, `okayyy` -> `ok`, `yeah` -> `ya`); then the text is lowercased, punctuation is removed and digit groups are joined (`1 000` -> `1000`).
 
 ## Results
 
@@ -22,25 +22,25 @@ Both use human references and lowercase / no-punctuation normalisation.
 
 | model | precision | size MB | audio-s / s | p50 latency ms | p95 ms | peak RSS MB | WER % | CER % |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| CTC | FP32 (reconstructed*) | 149.7 | 36.3 | 215.8 | 579.1 | 763 | 13.64 | 5.39 |
-| CTC | dynamic INT8 (ORT quantize_dynamic) | 42.1 | 50.3 | 149.1 | 437.8 | 662 | 13.79 | 5.38 |
-| CTC | INT8 as shipped by Scicom | 42.1 | 50.1 | 148.4 | 442.7 | 661 | 13.79 | 5.38 |
-| Transducer | FP32 (reconstructed*) | 171.2 | 23.9 | 326.2 | 878.6 | 789 | 9.31 | 4.14 |
-| Transducer | dynamic INT8, all (enc+dec+joiner) | 47.4 | 45.2 | 164.9 | 482.1 | 671 | 10.53 | 5.23 |
-| Transducer | dynamic INT8, encoder+joiner (decoder kept as shipped) | 49.8 | 44.8 | 167.3 | 484.9 | 674 | 9.55 | 4.30 |
-| Transducer | INT8 as shipped by Scicom | 49.8 | 43.8 | 173.0 | 495.9 | 673 | 9.44 | 4.24 |
+| CTC | FP32 (reconstructed*) | 149.7 | 38.3 | 200.4 | 552.9 | 761 | 13.64 | 5.39 |
+| CTC | dynamic INT8 (ORT quantize_dynamic) | 42.1 | 49.1 | 150.7 | 453.2 | 662 | 13.79 | 5.38 |
+| CTC | INT8 as shipped by Scicom | 42.1 | 49.5 | 148.4 | 445.7 | 660 | 13.79 | 5.38 |
+| Transducer | FP32 (reconstructed*) | 171.2 | 23.4 | 335.9 | 891.6 | 792 | 9.31 | 4.14 |
+| Transducer | dynamic INT8, all (enc+dec+joiner) | 47.4 | 45.6 | 167.6 | 470.9 | 672 | 10.53 | 5.23 |
+| Transducer | dynamic INT8, encoder+joiner (decoder kept as shipped) | 49.8 | 46.0 | 165.0 | 466.7 | 675 | 9.55 | 4.30 |
+| Transducer | INT8 as shipped by Scicom | 49.8 | 44.1 | 172.8 | 496.1 | 674 | 9.44 | 4.24 |
 
 ### FLEURS Malay (749 clips)
 
 | model | precision | size MB | audio-s / s | p50 latency ms | p95 ms | peak RSS MB | WER % | CER % |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| CTC | FP32 (reconstructed*) | 149.7 | 37.9 | 266.2 | 470.3 | 700 | 14.63 | 4.38 |
-| CTC | dynamic INT8 (ORT quantize_dynamic) | 42.1 | 51.8 | 193.2 | 356.6 | 604 | 14.65 | 4.40 |
-| CTC | INT8 as shipped by Scicom | 42.1 | 51.8 | 193.5 | 352.3 | 603 | 14.65 | 4.40 |
-| Transducer | FP32 (reconstructed*) | 171.2 | 24.2 | 418.4 | 722.1 | 726 | 10.10 | 3.19 |
-| Transducer | dynamic INT8, all (enc+dec+joiner) | 47.4 | 46.6 | 214.6 | 391.7 | 612 | 11.19 | 4.11 |
-| Transducer | dynamic INT8, encoder+joiner (decoder kept as shipped) | 49.8 | 45.7 | 219.6 | 395.4 | 615 | 10.30 | 3.23 |
-| Transducer | INT8 as shipped by Scicom | 49.8 | 44.6 | 224.7 | 406.1 | 615 | 10.19 | 3.22 |
+| CTC | FP32 (reconstructed*) | 149.7 | 34.5 | 286.0 | 527.0 | 701 | 16.29 | 6.01 |
+| CTC | dynamic INT8 (ORT quantize_dynamic) | 42.1 | 52.5 | 189.9 | 345.4 | 603 | 16.31 | 6.03 |
+| CTC | INT8 as shipped by Scicom | 42.1 | 51.6 | 195.9 | 355.0 | 602 | 16.31 | 6.03 |
+| Transducer | FP32 (reconstructed*) | 171.2 | 25.4 | 395.1 | 691.4 | 728 | 11.83 | 4.86 |
+| Transducer | dynamic INT8, all (enc+dec+joiner) | 47.4 | 48.6 | 206.9 | 375.3 | 613 | 12.95 | 5.79 |
+| Transducer | dynamic INT8, encoder+joiner (decoder kept as shipped) | 49.8 | 46.6 | 214.4 | 390.5 | 614 | 12.03 | 4.90 |
+| Transducer | INT8 as shipped by Scicom | 49.8 | 45.5 | 219.7 | 400.9 | 614 | 11.94 | 4.91 |
 
 Latency is the wall-clock time to decode one whole clip, not how quickly words appear in live streaming (see [`STUDY_NOTES.md`](STUDY_NOTES.md#4-what-word-latency-means)).
 
@@ -48,16 +48,17 @@ Raw output: [`results.json`](results.json), [`bench_log.txt`](bench_log.txt). Ba
 
 ## Takeaways
 
-- **Speed:** the shipped INT8 files run at 50.1 (CTC) and 43.8 (transducer) seconds of audio per second on Revolab, and 51.8 and 44.6 on FLEURS. Scicom's model card gives 50x and 39x for v6. The paper's 60x and 49x are for an earlier version (v3).
-- **Dynamic INT8 vs FP32:** on Revolab, 1.39x faster for CTC and 1.89x (all parts) / 1.87x (encoder+joiner) for the transducer; on FLEURS, 1.37x, 1.93x and 1.89x. Files are 3.4-3.6x smaller. Peak RSS only drops 13-16%: it falls by about the size of the weights saved (96-118 MB), and the other 600-670 MB is the runtime and the rest of the process.
-- **INT8 costs little accuracy.** Shipped INT8 vs reconstructed FP32 adds 0.14 WER points for CTC and 0.13 for the transducer on Revolab (95% intervals about 0 to +0.3), and 0.02 and 0.09 on FLEURS.
-- **Keep the transducer decoder in float.** Quantizing the small stateless decoder raises Revolab WER from 9.31 to 10.53 (+1.22, 95% interval +0.84 to +1.63; FLEURS 10.10 -> 11.19) and saves only 2.4 MB and 1-2% of speed. Scicom's shipped decoder keeps its two MatMuls in float (only its embedding table is int8), and the shipped transducer scores within noise of the "encoder+joiner" row (9.44 vs 9.55). CTC has no decoder, so this does not apply to it.
+- **Speed:** the shipped INT8 files run at 49.5 (CTC) and 44.1 (transducer) seconds of audio per second on Revolab, and 51.6 and 45.5 on FLEURS. Scicom's model card gives 50x and 39x for v6. The paper's 60x and 49x are for an earlier version (v3).
+- **Dynamic INT8 vs FP32:** on Revolab, 1.28x faster for CTC and 1.95x (all parts) / 1.97x (encoder+joiner) for the transducer; on FLEURS, 1.52x, 1.91x and 1.83x. Treat it as roughly 1.3-1.5x for CTC and 1.8-2.0x for the transducer (see the repeatability caveat). Files are 3.4-3.6x smaller. Peak RSS only drops 13-16%: it falls by about the size of the weights saved (98-120 MB, against 108-124 MB of weights), and the other 600-675 MB is the runtime and the rest of the process.
+- **INT8 costs little accuracy.** Shipped INT8 vs reconstructed FP32 adds 0.15 WER points for CTC and 0.13 for the transducer on Revolab, and 0.02 and 0.11 on FLEURS. Only the transducer's Revolab difference is clearly above noise (95% interval +0.01 to +0.27).
+- **Keep the transducer decoder in float.** Quantizing the small stateless decoder raises WER from 9.31 to 10.53 on Revolab (+1.22, 95% interval +0.84 to +1.63) and from 11.83 to 12.95 on FLEURS (+1.12), and saves only 2.4 MB and at most about 4% of speed. Scicom's shipped decoder keeps its two MatMuls in float (only its embedding table is int8), and the shipped transducer scores within noise of the "encoder+joiner" row (9.44 vs 9.55 on Revolab, 11.94 vs 12.03 on FLEURS). CTC has no decoder, so this does not apply to it.
 
 ## Caveats
 
 - \*Scicom only releases 8-bit ONNX (ORT dynamic quantization: DynamicQuantizeLinear + MatMulInteger); there is no FP32 checkpoint. FP32 here means the int8 weights folded back to float (`make_models.py`), so it is not the original training weights. "Dynamic INT8" = `onnxruntime.quantization.quantize_dynamic` (QInt8, MatMul+Gather) on that reconstructed FP32. Because the weights already sit on an int8 grid, it scores the same as the shipped file for CTC, and the INT8 accuracy cost vs true FP32 is understated. For reference, the paper's Table 7 compares 8-bit with the true FP32 weights of v3 and finds +0.2 WER for CTC and +0.1 for the transducer, close to the cost measured here.
-- **Noise:** a paired bootstrap over clips gives 95% intervals of about ±0.15-0.2 WER points on the difference between two variants, so smaller differences are noise. A single model's WER is uncertain by about ±0.9 points.
-- **Comparison with the paper:** Revolab is scored the way the paper does it, and the shipped files land close to the v6 numbers in the paper and model card (CTC 13.79 vs 14.0, transducer 9.44 vs 9.6). FLEURS is scored differently: before scoring, the paper removes anything in brackets, words included, from both the reference and the output, while `bench.py` keeps those words (80 of the 749 FLEURS Malay references have a phrase in parentheses, which the speaker reads aloud). Re-scoring the saved FLEURS outputs the paper's way gives CTC 16.30 and transducer 11.91 for the shipped files, against 16.2 and 11.9 on the v6 model card; with `bench.py`'s scoring they are 14.65 and 10.19. The paper's Table 4 figures (CTC 16.9, transducer 12.2) are for v3, the first release.
+- **Noise:** a paired bootstrap over clips gives 95% intervals of about ±0.15-0.2 WER points on the difference between two variants (about ±0.4 when one of them has the quantized decoder), so smaller differences are noise. A single model's WER is uncertain by about ±0.9 points on Revolab and ±1.0 on FLEURS.
+- **Repeatability:** the transcripts are deterministic: an earlier clean run produced identical output for every clip, so WER does not change between runs. Speed does. In that earlier run, 12 of the 14 configs ran within 5% of the speeds above; the two CTC FP32 rows moved most (5.5% and 9%), which is why the CTC speed-up came out 1.39x / 1.37x there and 1.28x / 1.52x here.
+- **Comparison with the paper:** both sets are scored the way the paper scores them, and the shipped files land close to the v6 numbers in the paper and model card: on Revolab, CTC 13.79 vs 14.0 and transducer 9.44 vs 9.6; on FLEURS Malay, CTC 16.31 vs 16.2 and transducer 11.94 vs 11.9. The paper's Table 4 FLEURS figures (CTC 16.9, transducer 12.2) are for v3, the first release. Two things to know about the FLEURS rule. The paper's full filler list is not published, so `bench.py` uses only the examples it gives; FLEURS is read speech with almost no fillers, so this changes nothing measurable. And 80 of the 749 references have a phrase in brackets that the speaker reads aloud, so a model that transcribes it correctly is charged for those words; keeping them would give CTC 14.65 and transducer 10.19.
 - **CPU:** speed-ups depend on the CPU's int8 instructions. This one has AVX-VNNI but no AVX-512 or AMX, so server CPUs may give different ratios.
 
 ## Reproduce

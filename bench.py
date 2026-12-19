@@ -2,6 +2,7 @@
 usage: uv run python bench.py     # prepare data (once), run all configs pinned to core 0, write results.json
 Run configs: <model>_<variant>; variants: fp32 (reconstructed), dyn (ORT quantize_dynamic), shipped (authors' int8).
 Data: all of Revolab/ASR-Benchmark-Public (820 clips) and the full knoveleng/fleurs-malay test split (749 clips).
+Scoring: Revolab by the benchmark's rule, FLEURS by Scicom's rule for other sets (see norm and norm_scicom).
 Prereq: both parquet files in data/ (see README), then dl.py and make_models.py
 """
 
@@ -55,11 +56,34 @@ def prep():
 
 
 def norm(s):
+    """Revolab: lowercase, no punctuation; the benchmark's own rule (nearer reference, variants) is in score()."""
     s = re.sub(r"\[[^\]]*\]", " ", s)  # non-speech tags such as [laugh]
     s = s.lower()
     s = re.sub(r"[^\w\s']", " ", s)
     s = s.replace("'", "")
     return " ".join(s.split())
+
+
+# Filler respellings arXiv:2612.02114 gives as examples (sec. 3.3, step 1, and Table 2); its full list is not published.
+FILLERS = [
+    (r"\bla{2,}\b", "la"),
+    (r"\bok+a+y+\b", "ok"),
+    (r"\bh+m+\b|\bh?e+r+m+\b", "herm"),
+    (r"\byeah\b", "ya"),
+]
+
+
+def norm_scicom(s):
+    """FLEURS, scored as Scicom score sets outside the benchmark (arXiv:2612.02114, sec. 6): step 1 of their
+    normalization on reference and output (bracketed spans removed with their content, fillers respelled),
+    then lowercase, strip punctuation and join digit groups."""
+    s = re.sub(r"\([^)]*\)|\[[^\]]*\]|\{[^}]*\}", " ", s)
+    for pat, rep in FILLERS:
+        s = re.sub(pat, rep, s, flags=re.IGNORECASE)
+    return re.sub(r"(?<=\d) (?=\d)", "", norm(s))  # 1 000 000 -> 1000000
+
+
+NORMS = {"revolab": norm, "fleurs": norm_scicom}
 
 
 def align(ref, hyp, variants):
@@ -89,16 +113,16 @@ def align(ref, hyp, variants):
     return int(D[-1, -1]), out
 
 
-def score(index, hyps):
+def score(index, hyps, norm_fn):
     """Corpus WER/CER, each clip against the nearer of its references (the Revolab rule in arXiv:2612.02114)."""
     import jiwer
 
     errs = words = 0
     R, H = [], []
     for clip, h in zip(index, hyps, strict=True):
-        hyp, best = norm(h).split(), None
+        hyp, best = norm_fn(h).split(), None
         for r in clip["refs"]:
-            ref = norm(r).split()
+            ref = norm_fn(r).split()
             e, out = align(ref, hyp, clip["variants"])
             if best is None or e / len(ref) < best[0] / len(best[1]):
                 best = (e, ref, out)
@@ -188,7 +212,7 @@ def worker(ds, name):
     os.makedirs("data/hyps", exist_ok=True)
     with open(f"data/hyps/{ds}_{name}.json", "w") as f:
         json.dump({"hyps": hyps, "lats": lats}, f, ensure_ascii=False)
-    wer, cer = score(index, hyps)
+    wer, cer = score(index, hyps, NORMS[ds])
     out = {
         "dataset": ds,
         "name": name,

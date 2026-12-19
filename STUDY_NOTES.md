@@ -112,7 +112,7 @@ sequenceDiagram
 
 Note that the audio arrives in small pieces (20 ms, like a microphone), but the model only runs once a whole chunk has built up.
 
-This repo benchmarks only the offline models: [`bench.py`](bench.py#L128-L131) builds an `OfflineRecognizer`, so `dl.py` is right to skip `streaming/`.
+This repo benchmarks only the offline models: [`bench.py`](bench.py#L152-L155) builds an `OfflineRecognizer`, so `dl.py` is right to skip `streaming/`.
 
 ## 3. The streaming trade-off
 
@@ -196,7 +196,7 @@ Measured on 300 benchmark clips fed in 20 ms pieces, on one CPU core [1, 2]:
 
 ### Not the same as this repo's "p50 latency"
 
-The `p50 latency ms` column in the [README](README.md) measures something else: the wall-clock time to decode **one whole clip** with the offline model, after the clip is already in memory ([`bench.py`](bench.py#L178-L182)). The Revolab clips average about 9.2 s (7,549.1 s over 820 clips), so a p50 of ~148 ms (shipped CTC) means a typical clip is decoded in about a sixtieth of its length. That's a throughput number for batch work. It doesn't tell you how quickly a word appears during a live call.
+The `p50 latency ms` column in the [README](README.md) measures something else: the wall-clock time to decode **one whole clip** with the offline model, after the clip is already in memory ([`bench.py`](bench.py#L202-L206)). The Revolab clips average about 9.2 s (7,549.1 s over 820 clips), so a p50 of ~148 ms (shipped CTC) means a typical clip is decoded in about a sixtieth of its length. That's a throughput number for batch work. It doesn't tell you how quickly a word appears during a live call.
 
 ## 5. Glossary
 
